@@ -1,6 +1,6 @@
 # Mahjong Tournament Manager
 
-Version 1.2.1
+Version 1.3.0
 
 [Japanese version](README.ja.md)
 
@@ -12,6 +12,7 @@ The app itself is a single HTML file (`mahjong-tournament-manager.html`). No ser
 
 - Member registration (including import from a text file)
 - Automatic creation of matchups (table assignments)
+- Choose how matchups are created: pressing 'Create Matchups' opens a dialog where you can pick Balanced (avoid rematches and spread opponents evenly), Round-robin (everyone plays everyone at least once), or Random. Your choice is remembered as the default for next time, and the created matchups show which method was used.
 - Score entry per game and table, with automatic rank calculation
 - Standings (with totals and ranks), plus a matchups and schedule display
 - CSV export of results
@@ -53,7 +54,7 @@ On the Table Settings screen, set the starting points, the return points, the um
 
 ### 5. Create the matchups
 
-On the main screen (the standings), press "Create Matchups" to create a match schedule for each game.
+On the main screen (the standings), press "Create Matchups" to create a match schedule for each game. A dialog opens where you choose the creation method (Balanced, Round-robin, or Random), and your choice is remembered as the default for next time.
 
 Matchups are decided mechanically: the same members and the same number of games always produce the same schedule. On top of that, the schedule is adjusted to avoid the following biases:
 

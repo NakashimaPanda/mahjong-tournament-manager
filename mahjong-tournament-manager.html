@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Mahjong Tournament Manager Version 1.2.1 / © 2026 NakashimaPanda -->
+<!-- Mahjong Tournament Manager Version 1.3.0 / © 2026 NakashimaPanda -->
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
@@ -223,6 +223,28 @@ body[data-theme="dark"] .unsaved-box{background:#1e293b;color:#e2e8f0}
 .print-options label{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;margin:0;cursor:pointer}
 .print-options input[type=radio]{width:auto;accent-color:#16a34a}
 .print-actions{display:flex;gap:8px;justify-content:flex-end}
+.matchup-options{display:flex;flex-direction:column;gap:12px;margin:0 0 18px}
+.matchup-options label{display:flex;align-items:flex-start;gap:10px;font-size:16px;font-weight:700;margin:0;cursor:pointer}
+.matchup-options input[type=radio]{width:auto;accent-color:#16a34a;margin-top:4px}
+.matchup-opt-desc{display:block;font-size:13px;font-weight:400;color:#475569;line-height:1.5;margin-top:2px}
+body[data-theme="dark"] .matchup-opt-desc{color:#cbd5e1}
+.matchup-note{display:block;font-size:13px;font-weight:400;color:#475569;line-height:1.6;margin-top:4px}
+body[data-theme="dark"] .matchup-note{color:#cbd5e1}
+#matchupMethodInfo{font-size:13px;margin:0 0 8px}
+.matchup-method-row{display:flex;align-items:center;gap:6px}
+.matchup-help-q{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:1.5px solid #64748b;background:transparent;color:#475569;font-size:13px;font-weight:700;line-height:1;cursor:pointer;padding:0;margin:0 0 8px}
+body[data-theme="dark"] .matchup-help-q{border-color:#94a3b8;color:#cbd5e1}
+.matchup-help-link-row{margin:-6px 0 14px}
+.matchup-help-link{background:none;border:none;padding:0;color:#2563eb;font-size:14px;text-decoration:underline;cursor:pointer}
+body[data-theme="dark"] .matchup-help-link{color:#60a5fa}
+.matchup-help-dialog{z-index:210}
+.matchup-help-box{max-width:560px;max-height:85vh;overflow-y:auto}
+.matchup-help-method{margin:0 0 14px}
+.matchup-help-name{font-size:15px;font-weight:800;margin:0 0 6px}
+.matchup-help-term{font-size:13px;font-weight:700;margin:8px 0 2px;color:#334155}
+body[data-theme="dark"] .matchup-help-term{color:#e2e8f0}
+.matchup-help-text{font-size:13px;font-weight:400;line-height:1.6;margin:0;color:#475569}
+body[data-theme="dark"] .matchup-help-text{color:#cbd5e1}
 .print-actions .btn{margin:0}
 #printContainer{display:none}
 .print-sheet{background:#fff;color:#000}
@@ -248,7 +270,7 @@ body[data-theme="dark"] .unsaved-box{background:#1e293b;color:#e2e8f0}
 @page{size:A4 portrait;margin:12mm}
 @media print{
   body{background:#fff!important;color:#000!important}
-  header,nav,main,footer,#btnBackToTop,#unsavedDialog,#printDialog,#scoreToast{display:none!important}
+  header,nav,main,footer,#btnBackToTop,#unsavedDialog,#printDialog,#matchupDialog,#matchupHelpDialog,#scoreToast{display:none!important}
   #printContainer{display:block!important}
   body.print-mode-schedule #printContainer{display:none!important}
   body.print-mode-schedule #printScheduleContainer{display:block!important}
@@ -305,6 +327,7 @@ body[data-theme="dark"] .unsaved-box{background:#1e293b;color:#e2e8f0}
   </div>
   <div class="card">
     <h2 data-i18n="scheduleTitle">対戦表・スケジュール</h2>
+    <div class="matchup-method-row"><div id="matchupMethodInfo" class="note" style="display:none"></div><button type="button" id="btnMatchupHelpInfo" class="matchup-help-q" style="display:none" aria-label="About matchup methods">？</button></div>
     <div id="scheduleInfo" class="note"></div>
     <div id="matchupList"></div>
   </div>
@@ -454,9 +477,11 @@ body[data-theme="dark"] .unsaved-box{background:#1e293b;color:#e2e8f0}
 <button type="button" id="btnBackToTop" data-i18n="backToTop" aria-label="Back to top">↑ 先頭に戻る</button>
 <div id="unsavedDialog" class="unsaved-overlay unsaved-dialog modal-overlay" role="dialog" aria-modal="true" aria-labelledby="unsavedDialogMsg" style="display:none"><div class="unsaved-box"><p id="unsavedDialogMsg" data-i18n="unsavedMsg">保存されていない変更があります。</p><div class="unsaved-actions"><button type="button" class="btn green" id="btnUnsavedSave" data-action="save" data-i18n="unsavedSave">保存して移動</button><button type="button" class="btn" id="btnUnsavedDiscard" data-action="discard" data-i18n="unsavedDiscard">変更を破棄して移動</button><button type="button" class="btn gray" id="btnUnsavedCancel" data-action="cancel" data-i18n="unsavedCancel">キャンセル</button></div></div></div>
 <div id="printDialog" class="unsaved-overlay print-dialog" role="dialog" aria-modal="true" aria-labelledby="printDialogTitle" style="display:none"><div class="unsaved-box"><p id="printDialogTitle" data-i18n="printCardsTitle">1枚に印刷する人数</p><div class="print-options" role="radiogroup" aria-labelledby="printDialogTitle"><label><input type="radio" name="printPer" value="1"><span data-i18n="printPer1">1人分</span></label><label><input type="radio" name="printPer" value="2"><span data-i18n="printPer2">2人分</span></label><label><input type="radio" name="printPer" value="4" checked><span data-i18n="printPer4">4人分</span></label></div><div class="print-actions"><button type="button" class="btn green" id="btnPrintDo" data-i18n="btnPrintDo">印刷する</button><button type="button" class="btn gray" id="btnPrintCancel" data-i18n="unsavedCancel">キャンセル</button></div></div></div>
+<div id="matchupDialog" class="unsaved-overlay matchup-dialog" role="dialog" aria-modal="true" aria-labelledby="matchupDialogTitle" style="display:none"><div class="unsaved-box"><p id="matchupDialogTitle" data-i18n="matchupDialogTitle">組み合わせの方式</p><div class="matchup-options" role="radiogroup" aria-labelledby="matchupDialogTitle"><label><input type="radio" name="matchupMethod" value="balance"><span><span data-i18n="methodBalance">バランス</span><span class="matchup-opt-desc" data-i18n="methodBalanceDesc">再戦を避けて相手が均等になるように組みます</span></span></label><label><input type="radio" name="matchupMethod" value="roundrobin"><span><span data-i18n="methodRoundRobin">総当たり</span><span class="matchup-opt-desc" data-i18n="methodRoundRobinDesc">全員が1回は当たるように組みます</span><span class="matchup-note" id="matchupRrNote"></span></span></label><label><input type="radio" name="matchupMethod" value="random"><span><span data-i18n="methodRandom">ランダム</span><span class="matchup-opt-desc" data-i18n="methodRandomDesc">ランダムに組みます（毎回変わります）</span></span></label></div><div class="matchup-help-link-row"><button type="button" class="matchup-help-link" id="btnMatchupHelp" data-i18n="matchupHelpLink">くわしく見る</button></div><div class="print-actions"><button type="button" class="btn green" id="btnMatchupDo" data-i18n="matchupCreate">作成する</button><button type="button" class="btn gray" id="btnMatchupCancel" data-i18n="unsavedCancel">キャンセル</button></div></div></div>
+<div id="matchupHelpDialog" class="unsaved-overlay matchup-help-dialog" role="dialog" aria-modal="true" aria-labelledby="matchupHelpTitle" style="display:none"><div class="unsaved-box matchup-help-box"><p id="matchupHelpTitle" data-i18n="matchupHelpTitle">組み合わせ方式について</p><div class="matchup-help-method"><p class="matchup-help-name" data-i18n="methodBalance">バランス</p><p class="matchup-help-term" data-i18n="helpIdea">考え方</p><p class="matchup-help-text" data-i18n="helpBalanceIdea">1半荘ずつ、「これまでの対戦回数が多い相手がいる卓ほどコストが高い」と計算し、いちばんコストの低い組み合わせを探します。まず1人ずつ良い卓に入れ、その後2人の席を入れ替えてさらに良くならないか繰り返し改善します</p><p class="matchup-help-term" data-i18n="helpPriority">優先すること</p><p class="matchup-help-text" data-i18n="helpBalancePriority">同じ相手との再戦を避けること、休み番が偏らないこと</p><p class="matchup-help-term" data-i18n="helpNoGuarantee">保証しないこと</p><p class="matchup-help-text" data-i18n="helpBalanceNoGuarantee">全員と1回ずつ当たること（総当たり）は保証しません</p><p class="matchup-help-term" data-i18n="helpBestFor">向いている場面</p><p class="matchup-help-text" data-i18n="helpBalanceBestFor">人数が多い大会、回戦数が少ない大会</p></div><div class="matchup-help-method"><p class="matchup-help-name" data-i18n="methodRoundRobin">総当たり</p><p class="matchup-help-term" data-i18n="helpIdea">考え方</p><p class="matchup-help-text" data-i18n="helpRoundRobinIdea">まだ当たっていないペアを最優先に組み、全ペアが少なくとも1回は同じ卓になることを目指します</p><p class="matchup-help-term" data-i18n="helpPriority">優先すること</p><p class="matchup-help-text" data-i18n="helpRoundRobinPriority">全ペア対戦の達成。達成した後の半荘は、再戦が偏らないように組みます</p><p class="matchup-help-term" data-i18n="helpNoGuarantee">保証しないこと</p><p class="matchup-help-text" data-i18n="helpRoundRobinNoGuarantee">人数と回戦数の条件が足りない大会では全ペア対戦はできません（ダイアログに判定が出ます）。その場合は当たっていない相手をできるだけ優先します</p><p class="matchup-help-term" data-i18n="helpBestFor">向いている場面</p><p class="matchup-help-text" data-i18n="helpRoundRobinBestFor">人数が少なく、回戦数が足りる大会</p></div><div class="matchup-help-method"><p class="matchup-help-name" data-i18n="methodRandom">ランダム</p><p class="matchup-help-term" data-i18n="helpIdea">考え方</p><p class="matchup-help-text" data-i18n="helpRandomIdea">ランダムな組み合わせを多数試し、その中で再戦の少ないものを採用します</p><p class="matchup-help-term" data-i18n="helpPriority">優先すること</p><p class="matchup-help-text" data-i18n="helpRandomPriority">その場の抽選性</p><p class="matchup-help-term" data-i18n="helpNoGuarantee">保証しないこと</p><p class="matchup-help-text" data-i18n="helpRandomNoGuarantee">毎回結果が変わります。再戦の回避も総当たりも保証しません</p><p class="matchup-help-term" data-i18n="helpBestFor">向いている場面</p><p class="matchup-help-text" data-i18n="helpRandomBestFor">気軽な会、抽選の公平感を出したいとき</p></div><div class="print-actions"><button type="button" class="btn gray" id="btnMatchupHelpClose" data-i18n="matchupHelpClose">閉じる</button></div></div></div>
 <div id="printContainer" aria-hidden="true"></div>
 <div id="printScheduleContainer" aria-hidden="true"></div>
-<footer data-i18n="footerText">麻雀大会マネージャー ／ データはこの端末のブラウザに保存されます ／ © 2026 NakashimaPanda ／ Version 1.2.1</footer>
+<footer data-i18n="footerText">麻雀大会マネージャー ／ データはこの端末のブラウザに保存されます ／ © 2026 NakashimaPanda ／ Version 1.3.0</footer>
 <script>
 'use strict';
 var LS_KEY='mahjong-score-app-v1';
@@ -469,7 +494,7 @@ function defaultState(){
     members:['','','','','','','',''].map(function(n,i){return {id:'m'+(i+1),name:n};}),
     time:{date:todayStr(),start:'10:00',end:'17:30',hanchanMin:50,intervalMin:10,mode:'end',hanchanCount:null,hasLunch:true,lunchTarget:'12:30',lunchMin:60,lunchAfter:null},
     tableSet:{startPoints:25000,returnPoints:30000,umaLow:5,umaHigh:10,roundMode:'gosha'},
-    schedule:[], matchups:[], results:{}
+    schedule:[], matchups:[], results:{}, matchupMethod:null
   };
 }
 var state=defaultState();
@@ -722,6 +747,146 @@ function generateMatchupsRandom(){
   save();
   return true;
 }
+// 総当たり方式：全ペアが少なくとも1回は同じ卓になることを最優先する決定的生成（乱数は使わない）。
+// ・目的関数は「当たっていないペアの数」を最優先で最小化し、次にバランス方式と同じ
+//   再対戦コスト（pairPenalty）と席ペナルティ（同じ卓3回連続の回避など）で均す。
+// ・休み番の決め方はバランス方式と同じ（休み回数が少ない順→出場回数が多い順→登録順）。
+// ・座らせる順番のバリエーションを決定的に複数試し（人数が多いときは1通り）、
+//   その半荘で最も良い案を採用する。試行回数に上限があるため、人数が多くても短時間で終わる。
+function generateMatchupsRoundRobin(){
+  var mem=validMembers();
+  var n=mem.length, rounds=hanchanSlots().length, tp=tablesPerRound();
+  if(n<4){alert(currentLang==='en'?'Register at least 4 members.':'メンバーを4人以上登録してください。');return false;}
+  if(tp<1){alert(currentLang==='en'?'Cannot create tables. Check members.':'卓を作れません。メンバーを確認してください。');return false;}
+  if(rounds<1){alert(currentLang==='en'?'Cannot create games from the time settings. Check start/end times and minutes per game.':'時間設定から半荘が作れません。開始・終了時刻と1半荘の時間を確認してください。');return false;}
+  var ids=mem.map(function(m){return m.id;});
+  var pair={}, restCount={}, playCount={}, tableHist={};
+  ids.forEach(function(id){restCount[id]=0;playCount[id]=0;tableHist[id]=[];});
+  function pk(a,b){return a<b?a+'|'+b:b+'|'+a;}
+  function pairPenalty(c){return c*20+c*c*30;}
+  function isThirdStraight(id,t){
+    var hist=tableHist[id];
+    return hist.length>=2&&hist[hist.length-1]===t&&hist[hist.length-2]===t;
+  }
+  function seatPenalty(id,t){
+    if(isThirdStraight(id,t))return 100000;
+    var hist=tableHist[id];
+    if(hist.length&&hist[hist.length-1]===t)return 3;
+    return 0;
+  }
+  // 卓のコスト：当たっていないペア1つにつき -10000（最優先で減らす）、
+  // 当たったことがあるペアは pairPenalty、席は seatPenalty。
+  function tableCostRR(tb,t){
+    var c=0;
+    for(var a=0;a<tb.length;a++){
+      c+=seatPenalty(tb[a],t);
+      for(var b=a+1;b<tb.length;b++){
+        var cnt=pair[pk(tb[a],tb[b])]||0;
+        c+=(cnt===0?-10000:pairPenalty(cnt));
+      }
+    }
+    return c;
+  }
+  function addCostRR(id,tb,t){
+    var add=seatPenalty(id,t);
+    for(var i=0;i<tb.length;i++){
+      var cnt=pair[pk(id,tb[i])]||0;
+      add+=(cnt===0?-10000:pairPenalty(cnt));
+    }
+    return add;
+  }
+  var result=[];
+  for(var r=0;r<rounds;r++){
+    var restNum=n-tp*4;
+    var restSorted=ids.slice().sort(function(a,b){
+      if(restCount[a]!==restCount[b])return restCount[a]-restCount[b];
+      if(playCount[a]!==playCount[b])return playCount[b]-playCount[a];
+      return ids.indexOf(a)-ids.indexOf(b);
+    });
+    var rests=restSorted.slice(0,restNum);
+    var playing=ids.filter(function(id){return rests.indexOf(id)<0;});
+    // 順番付けに使う指標（この半荘の開始時点の履歴から計算する）
+    var uncoveredDeg={}, metSum={}, hasForbidden={};
+    playing.forEach(function(id){
+      var u=0,m=0;
+      ids.forEach(function(o){if(o!==id){var c=pair[pk(id,o)]||0;if(c===0)u++;m+=c;}});
+      uncoveredDeg[id]=u; metSum[id]=m;
+      var f=false;
+      for(var t=0;t<tp;t++)if(isThirdStraight(id,t))f=true;
+      hasForbidden[id]=f;
+    });
+    var attempts=(playing.length<=20)?4:1;
+    var maxPass=(playing.length<=20)?80:60;
+    var bestTables=null, bestCost=1e18;
+    for(var att=0;att<attempts;att++){
+      var order=playing.slice().sort(function(a,b){
+        if(att===0){
+          if(hasForbidden[a]!==hasForbidden[b])return hasForbidden[a]?-1:1;
+          if(uncoveredDeg[a]!==uncoveredDeg[b])return uncoveredDeg[b]-uncoveredDeg[a];
+          return ids.indexOf(a)-ids.indexOf(b);
+        }else if(att===1){
+          if(uncoveredDeg[a]!==uncoveredDeg[b])return uncoveredDeg[b]-uncoveredDeg[a];
+          if(hasForbidden[a]!==hasForbidden[b])return hasForbidden[a]?-1:1;
+          return ids.indexOf(a)-ids.indexOf(b);
+        }else if(att===2){
+          if(hasForbidden[a]!==hasForbidden[b])return hasForbidden[a]?-1:1;
+          if(metSum[a]!==metSum[b])return metSum[a]-metSum[b];
+          return ids.indexOf(a)-ids.indexOf(b);
+        }
+        if(uncoveredDeg[a]!==uncoveredDeg[b])return uncoveredDeg[a]-uncoveredDeg[b];
+        return ids.indexOf(b)-ids.indexOf(a);
+      });
+      // 第1段階（貪欲法）：追加コストが最小の卓へ座らせる
+      var tables=[]; for(var t0=0;t0<tp;t0++)tables.push([]);
+      order.forEach(function(id){
+        var bestT=-1,bestAdd=1e18,bestLen=-1,bestTie=1e18;
+        for(var t=0;t<tp;t++){
+          var tb=tables[t];
+          if(tb.length>=4)continue;
+          var add=addCostRR(id,tb,t);
+          var tie=(t-((r+att)%tp)+tp)%tp;
+          if(add<bestAdd||(add===bestAdd&&(tb.length>bestLen||(tb.length===bestLen&&tie<bestTie)))){
+            bestAdd=add;bestT=t;bestLen=tb.length;bestTie=tie;
+          }
+        }
+        tables[bestT].push(id);
+      });
+      // 第2段階（入れ替え改善）：総コストが一番下がる交換を繰り返す（上限あり）
+      for(var pass=0;pass<maxPass;pass++){
+        var pos=[];
+        tables.forEach(function(tb,t){tb.forEach(function(id){pos.push({id:id,t:t});});});
+        var bestDelta=0,bestSwap=null;
+        for(var i=0;i<pos.length;i++)for(var j=i+1;j<pos.length;j++){
+          if(pos[i].t===pos[j].t)continue;
+          var ti=pos[i].t,tj=pos[j].t;
+          var before=tableCostRR(tables[ti],ti)+tableCostRR(tables[tj],tj);
+          var ti2=tables[ti].map(function(id){return id===pos[i].id?pos[j].id:id;});
+          var tj2=tables[tj].map(function(id){return id===pos[j].id?pos[i].id:id;});
+          var delta=(tableCostRR(ti2,ti)+tableCostRR(tj2,tj))-before;
+          if(delta<bestDelta){bestDelta=delta;bestSwap={ti:ti,tj:tj,a:pos[i].id,b:pos[j].id};}
+        }
+        if(!bestSwap)break;
+        tables[bestSwap.ti]=tables[bestSwap.ti].map(function(id){return id===bestSwap.a?bestSwap.b:id;});
+        tables[bestSwap.tj]=tables[bestSwap.tj].map(function(id){return id===bestSwap.b?bestSwap.a:id;});
+      }
+      var total=0;
+      tables.forEach(function(tb,t){total+=tableCostRR(tb,t);});
+      if(total<bestCost){bestCost=total;bestTables=tables;}
+    }
+    var best=bestTables;
+    var chosen={tables:best,rests:rests};
+    best.forEach(function(tb,ti){
+      for(var a=0;a<4;a++)for(var b=a+1;b<4;b++){var k=pk(tb[a],tb[b]);pair[k]=(pair[k]||0)+1;}
+      tb.forEach(function(id){playCount[id]++;tableHist[id].push(ti);});
+    });
+    rests.forEach(function(id){restCount[id]++;tableHist[id].push(-1);});
+    result.push(chosen);
+  }
+  state.matchups=result;
+  state.results={};
+  save();
+  return true;
+}
 </script>
 <script>
 'use strict';
@@ -917,6 +1082,15 @@ function renderMain(){
       return s.lunch?((currentLang==='en'?'🍱 Lunch ':'🍱 お昼休憩 ')+esc(s.start)+'〜'+esc(s.end)):(gameLabel(s.index)+' '+esc(s.start)+'〜'+esc(s.end));
     }).join('　／　');
   } else { si.textContent=currentLang==='en'?'Save the time settings to create the schedule.':'時間設定を保存するとスケジュールが作られます。'; }
+  var mmEl=document.getElementById('matchupMethodInfo');
+  if(mmEl){
+    if(state.matchups.length&&state.matchupMethod){
+      mmEl.style.display='';
+      mmEl.textContent=currentLang==='en'?('Matchup method: '+(state.matchupMethod==='roundrobin'?'Round-robin':state.matchupMethod==='random'?'Random':'Balance')):('組み合わせ方式：'+(state.matchupMethod==='roundrobin'?'総当たり':state.matchupMethod==='random'?'ランダム':'バランス'));
+    }else{mmEl.style.display='none';mmEl.textContent='';}
+    var hb=document.getElementById('btnMatchupHelpInfo');
+    if(hb)hb.style.display=(state.matchups.length&&state.matchupMethod)?'':'none';
+  }
   renderMainTable(); renderMatchups();
 }
 var mainTableSorted=false;
@@ -1808,12 +1982,12 @@ document.getElementById('btnSaveScore').addEventListener('click',function(){
 <script>
 'use strict';
 var PREFS_KEY='mahjong-app-prefs-v1';
-var currentLang='ja'; var currentTheme=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
-try{var pf=JSON.parse(localStorage.getItem(PREFS_KEY)||'null');if(pf){if(pf.lang)currentLang=pf.lang;if(pf.theme==='dark'||pf.theme==='light')currentTheme=pf.theme;}}catch(e){}
-function savePrefs(){try{localStorage.setItem(PREFS_KEY,JSON.stringify({lang:currentLang,theme:currentTheme}));}catch(e){}}
+var currentLang='ja'; var currentMatchupMethod='balance'; var currentTheme=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+try{var pf=JSON.parse(localStorage.getItem(PREFS_KEY)||'null');if(pf){if(pf.lang)currentLang=pf.lang;if(pf.theme==='dark'||pf.theme==='light')currentTheme=pf.theme;if(pf.matchupMethod==='balance'||pf.matchupMethod==='roundrobin'||pf.matchupMethod==='random')currentMatchupMethod=pf.matchupMethod;}}catch(e){}
+function savePrefs(){try{localStorage.setItem(PREFS_KEY,JSON.stringify({lang:currentLang,theme:currentTheme,matchupMethod:currentMatchupMethod}));}catch(e){}}
 var STR={
-ja:{docTitle:'麻雀大会マネージャー',appTitle:'🀄 麻雀大会マネージャー',langLabel:'言語',themeDark:'🌙 ダークモード',themeLight:'☀️ ライトモード',navScore:'点数入力',navMembers:'メンバー登録',navTime:'時間設定',navTableset:'卓設定',navMain:'成績表（メイン）',mainTitle:'成績表',mainSummaryDefault:'メンバー登録・時間設定をしてから「組み合わせ作成」を押してください。',btnMakeMatch:'組み合わせ作成',btnPrintCards:'卓情報カードを印刷',btnPrintSchedule:'スケジュールを印刷',printNeedSchedule:'この設定ではスケジュールが作れません。時刻を確認してください。',printCardsTitle:'1枚に印刷する人数',printPer1:'1人分',printPer2:'2人分',printPer4:'4人分',btnPrintDo:'印刷する',printNeedMatchups:'先に組み合わせを作成してください。',btnCsv:'結果をCSVで書き出し',btnImportTxt:'テキストから参加者を読み込む',membersDropNote:'テキストファイル（.txt、1人1行）をこの画面にドラッグ＆ドロップすると、参加者を新規登録できます（現在の参加者はすべて置き換わります。ボタンからの読み込みは追加です）。',btnGoScore:'点数入力へ',scheduleTitle:'対戦表・スケジュール',dataTitle:'データについて',btnReset:'全データを削除',scoreTitle:'点数入力',labelRound:'半荘',labelTable:'卓',btnSave:'保存してメイン画面に戻る',btnCheckMembers:'登録内容を確認してメイン画面に戻る',btnAutoRank:'順位を自動判定に戻す',btnBack:'メイン画面に戻る',membersTitle:'メンバー登録',btnAddMember:'＋ メンバーを追加',timeTitle:'時間設定',labelDate:'開催日',labelStart:'開始時刻',labelEnd:'終了時刻',labelModeCount:'半荘数',labelModeEnd:'終了時刻',segByCount:'半荘数で決める',segByEnd:'終了時刻で決める',labelInterval:'インターバル（分）',labelHanchanMin:'1半荘の時間（分）※運営上の目安',labelHasLunch:'お昼休憩を入れる',labelLunchTarget:'お昼休憩の開始目安時刻',labelLunchMin:'お昼休憩の時間（分）',lunchDragHint:'お昼休憩のタイルはドラッグで位置を変えられます',tablesetTitle:'卓設定',labelRoundMode:'100点の扱い',roundGosha:'5捨6入',roundTrunc:'プラス切り捨てマイナス切り上げ',roundNone:'素点そのまま',labelStartPoints:'最初の持ち点',labelReturnPoints:'返し点',labelUmaLow:'ウマ（小）※2位・3位分',labelUmaHigh:'ウマ（大）※1位・4位分',footerText:'麻雀大会マネージャー ／ データはこの端末のブラウザに保存されます ／ © 2026 NakashimaPanda ／ Version 1.2.1',backToTop:'↑ 先頭に戻る',namePh:'名前',delTitle:'削除',unsavedMsg:'保存されていない変更があります。',unsavedSave:'保存して移動',unsavedDiscard:'変更を破棄して移動',unsavedCancel:'キャンセル'},
-en:{docTitle:'Mahjong Tournament Manager',appTitle:'🀄 Mahjong Tournament Manager',langLabel:'Language',themeDark:'🌙 Dark Mode',themeLight:'☀️ Light Mode',navScore:'Score Entry',navMembers:'Members',navTime:'Time Settings',navTableset:'Table Settings',navMain:'Standings (Main)',mainTitle:'Standings',mainSummaryDefault:'Register members and set the time, then press "Create Matchups".',btnMakeMatch:'Create Matchups',btnPrintCards:'Print Table Cards',btnPrintSchedule:'Print Schedule',printNeedSchedule:'No schedule can be created with these settings. Check the times.',printCardsTitle:'Cards per sheet',printPer1:'1 per sheet',printPer2:'2 per sheet',printPer4:'4 per sheet',btnPrintDo:'Print',printNeedMatchups:'Please create the matchups first.',btnCsv:'Export Results as CSV',btnImportTxt:'Import Participants from Text File',membersDropNote:'You can also drag & drop a text file (.txt, one name per line) onto this screen to register participants as new (all current participants will be replaced; importing via the button adds instead).',btnGoScore:'Go to Score Entry',scheduleTitle:'Matchups & Schedule',dataTitle:'About Your Data',btnReset:'Delete All Data',scoreTitle:'Score Entry',labelRound:'Game',labelTable:'Table',btnSave:'Save & Back to Main',btnCheckMembers:'Check Members & Back to Main',btnAutoRank:'Reset Ranks to Auto',btnBack:'Back to Main',membersTitle:'Members',btnAddMember:'+ Add Member',timeTitle:'Time Settings',labelDate:'Date',labelStart:'Start Time',labelEnd:'End Time',labelModeCount:'Number of Games',labelModeEnd:'End Time',segByCount:'By number of games',segByEnd:'By end time',labelInterval:'Interval (min)',labelHanchanMin:'Minutes per Game (guide)',labelHasLunch:'Include lunch break',labelLunchTarget:'Lunch start target time',labelLunchMin:'Lunch duration (min)',lunchDragHint:'Drag the lunch break tile to change its position.',tablesetTitle:'Table Settings',labelRoundMode:'Handling of 100 Points',roundGosha:'5 down / 6 up',roundTrunc:'Down if plus, up if minus',roundNone:'Keep raw scores as-is',labelStartPoints:'Starting Points',labelReturnPoints:'Return Points',labelUmaLow:'Uma (small) * for 2nd / 3rd',labelUmaHigh:'Uma (large) * for 1st / 4th',footerText:'Mahjong Tournament Manager / Data is saved in this browser / © 2026 NakashimaPanda / Version 1.2.1',backToTop:'↑ Back to Top',namePh:'Name',delTitle:'Delete',unsavedMsg:'You have unsaved changes.',unsavedSave:'Save & Move',unsavedDiscard:'Discard & Move',unsavedCancel:'Cancel'}
+ja:{docTitle:'麻雀大会マネージャー',appTitle:'🀄 麻雀大会マネージャー',langLabel:'言語',themeDark:'🌙 ダークモード',themeLight:'☀️ ライトモード',navScore:'点数入力',navMembers:'メンバー登録',navTime:'時間設定',navTableset:'卓設定',navMain:'成績表（メイン）',mainTitle:'成績表',mainSummaryDefault:'メンバー登録・時間設定をしてから「組み合わせ作成」を押してください。',btnMakeMatch:'組み合わせ作成',matchupDialogTitle:'組み合わせの方式',methodBalance:'バランス',methodRoundRobin:'総当たり',methodRandom:'ランダム',methodBalanceDesc:'再戦を避けて相手が均等になるように組みます',methodRoundRobinDesc:'全員が1回は当たるように組みます',methodRandomDesc:'ランダムに組みます（毎回変わります）',matchupCreate:'作成する',matchupHelpLink:'くわしく見る',matchupHelpTitle:'組み合わせ方式について',matchupHelpClose:'閉じる',helpIdea:'考え方',helpPriority:'優先すること',helpNoGuarantee:'保証しないこと',helpBestFor:'向いている場面',helpBalanceIdea:'1半荘ずつ、「これまでの対戦回数が多い相手がいる卓ほどコストが高い」と計算し、いちばんコストの低い組み合わせを探します。まず1人ずつ良い卓に入れ、その後2人の席を入れ替えてさらに良くならないか繰り返し改善します',helpBalancePriority:'同じ相手との再戦を避けること、休み番が偏らないこと',helpBalanceNoGuarantee:'全員と1回ずつ当たること（総当たり）は保証しません',helpBalanceBestFor:'人数が多い大会、回戦数が少ない大会',helpRoundRobinIdea:'まだ当たっていないペアを最優先に組み、全ペアが少なくとも1回は同じ卓になることを目指します',helpRoundRobinPriority:'全ペア対戦の達成。達成した後の半荘は、再戦が偏らないように組みます',helpRoundRobinNoGuarantee:'人数と回戦数の条件が足りない大会では全ペア対戦はできません（ダイアログに判定が出ます）。その場合は当たっていない相手をできるだけ優先します',helpRoundRobinBestFor:'人数が少なく、回戦数が足りる大会',helpRandomIdea:'ランダムな組み合わせを多数試し、その中で再戦の少ないものを採用します',helpRandomPriority:'その場の抽選性',helpRandomNoGuarantee:'毎回結果が変わります。再戦の回避も総当たりも保証しません',helpRandomBestFor:'気軽な会、抽選の公平感を出したいとき',rrPossible:'この条件では総当たりが可能です',rrImpossible:'この条件では全ペア対戦はできません（可能な範囲で当たっていない相手を優先します）',rrNoGames:'この設定では半荘が作れません。時間設定を確認してください。',btnPrintCards:'卓情報カードを印刷',btnPrintSchedule:'スケジュールを印刷',printNeedSchedule:'この設定ではスケジュールが作れません。時刻を確認してください。',printCardsTitle:'1枚に印刷する人数',printPer1:'1人分',printPer2:'2人分',printPer4:'4人分',btnPrintDo:'印刷する',printNeedMatchups:'先に組み合わせを作成してください。',btnCsv:'結果をCSVで書き出し',btnImportTxt:'テキストから参加者を読み込む',membersDropNote:'テキストファイル（.txt、1人1行）をこの画面にドラッグ＆ドロップすると、参加者を新規登録できます（現在の参加者はすべて置き換わります。ボタンからの読み込みは追加です）。',btnGoScore:'点数入力へ',scheduleTitle:'対戦表・スケジュール',dataTitle:'データについて',btnReset:'全データを削除',scoreTitle:'点数入力',labelRound:'半荘',labelTable:'卓',btnSave:'保存してメイン画面に戻る',btnCheckMembers:'登録内容を確認してメイン画面に戻る',btnAutoRank:'順位を自動判定に戻す',btnBack:'メイン画面に戻る',membersTitle:'メンバー登録',btnAddMember:'＋ メンバーを追加',timeTitle:'時間設定',labelDate:'開催日',labelStart:'開始時刻',labelEnd:'終了時刻',labelModeCount:'半荘数',labelModeEnd:'終了時刻',segByCount:'半荘数で決める',segByEnd:'終了時刻で決める',labelInterval:'インターバル（分）',labelHanchanMin:'1半荘の時間（分）※運営上の目安',labelHasLunch:'お昼休憩を入れる',labelLunchTarget:'お昼休憩の開始目安時刻',labelLunchMin:'お昼休憩の時間（分）',lunchDragHint:'お昼休憩のタイルはドラッグで位置を変えられます',tablesetTitle:'卓設定',labelRoundMode:'100点の扱い',roundGosha:'5捨6入',roundTrunc:'プラス切り捨てマイナス切り上げ',roundNone:'素点そのまま',labelStartPoints:'最初の持ち点',labelReturnPoints:'返し点',labelUmaLow:'ウマ（小）※2位・3位分',labelUmaHigh:'ウマ（大）※1位・4位分',footerText:'麻雀大会マネージャー ／ データはこの端末のブラウザに保存されます ／ © 2026 NakashimaPanda ／ Version 1.3.0',backToTop:'↑ 先頭に戻る',namePh:'名前',delTitle:'削除',unsavedMsg:'保存されていない変更があります。',unsavedSave:'保存して移動',unsavedDiscard:'変更を破棄して移動',unsavedCancel:'キャンセル'},
+en:{docTitle:'Mahjong Tournament Manager',appTitle:'🀄 Mahjong Tournament Manager',langLabel:'Language',themeDark:'🌙 Dark Mode',themeLight:'☀️ Light Mode',navScore:'Score Entry',navMembers:'Members',navTime:'Time Settings',navTableset:'Table Settings',navMain:'Standings (Main)',mainTitle:'Standings',mainSummaryDefault:'Register members and set the time, then press "Create Matchups".',btnMakeMatch:'Create Matchups',matchupDialogTitle:'Matchup Method',methodBalance:'Balance',methodRoundRobin:'Round-robin',methodRandom:'Random',methodBalanceDesc:'Pairs players evenly while avoiding rematches',methodRoundRobinDesc:'Pairs everyone so that all pairs meet at least once',methodRandomDesc:'Pairs players randomly (different every time)',matchupCreate:'Create',matchupHelpLink:'See details',matchupHelpTitle:'About Matchup Methods',matchupHelpClose:'Close',helpIdea:'How it works',helpPriority:'Prioritises',helpNoGuarantee:'Not guaranteed',helpBestFor:'Best for',helpBalanceIdea:'Builds one game at a time, scoring each table by how often its players have already met, and picks the lowest-cost arrangement. It first seats players one by one at good tables, then repeatedly swaps pairs of seats to improve the result further',helpBalancePriority:'Avoiding rematches against the same opponents and keeping sit-outs even',helpBalanceNoGuarantee:'It does not guarantee that everyone plays everyone else once (a full round-robin)',helpBalanceBestFor:'Tournaments with many players, or with few games',helpRoundRobinIdea:'Prioritises pairs that have not met yet, aiming for every pair to share a table at least once',helpRoundRobinPriority:'Achieving a full round-robin. Games after that are arranged to keep rematches even',helpRoundRobinNoGuarantee:'A full round-robin is not possible when player and game counts are insufficient (the dialog shows whether it is possible). In that case, unmet opponents are prioritised as much as possible',helpRoundRobinBestFor:'Tournaments with few players and enough games',helpRandomIdea:'Tries many random arrangements and uses one with few rematches',helpRandomPriority:'The lottery feel of a draw',helpRandomNoGuarantee:'Results differ every time. Neither rematch avoidance nor a full round-robin is guaranteed',helpRandomBestFor:'Casual gatherings, or when you want the fairness of a draw',rrPossible:'Round-robin is possible with these settings',rrImpossible:'A full round-robin is not possible with these settings (unmet pairs will be prioritised as much as possible)',rrNoGames:'No games can be created with these settings. Check the time settings.',btnPrintCards:'Print Table Cards',btnPrintSchedule:'Print Schedule',printNeedSchedule:'No schedule can be created with these settings. Check the times.',printCardsTitle:'Cards per sheet',printPer1:'1 per sheet',printPer2:'2 per sheet',printPer4:'4 per sheet',btnPrintDo:'Print',printNeedMatchups:'Please create the matchups first.',btnCsv:'Export Results as CSV',btnImportTxt:'Import Participants from Text File',membersDropNote:'You can also drag & drop a text file (.txt, one name per line) onto this screen to register participants as new (all current participants will be replaced; importing via the button adds instead).',btnGoScore:'Go to Score Entry',scheduleTitle:'Matchups & Schedule',dataTitle:'About Your Data',btnReset:'Delete All Data',scoreTitle:'Score Entry',labelRound:'Game',labelTable:'Table',btnSave:'Save & Back to Main',btnCheckMembers:'Check Members & Back to Main',btnAutoRank:'Reset Ranks to Auto',btnBack:'Back to Main',membersTitle:'Members',btnAddMember:'+ Add Member',timeTitle:'Time Settings',labelDate:'Date',labelStart:'Start Time',labelEnd:'End Time',labelModeCount:'Number of Games',labelModeEnd:'End Time',segByCount:'By number of games',segByEnd:'By end time',labelInterval:'Interval (min)',labelHanchanMin:'Minutes per Game (guide)',labelHasLunch:'Include lunch break',labelLunchTarget:'Lunch start target time',labelLunchMin:'Lunch duration (min)',lunchDragHint:'Drag the lunch break tile to change its position.',tablesetTitle:'Table Settings',labelRoundMode:'Handling of 100 Points',roundGosha:'5 down / 6 up',roundTrunc:'Down if plus, up if minus',roundNone:'Keep raw scores as-is',labelStartPoints:'Starting Points',labelReturnPoints:'Return Points',labelUmaLow:'Uma (small) * for 2nd / 3rd',labelUmaHigh:'Uma (large) * for 1st / 4th',footerText:'Mahjong Tournament Manager / Data is saved in this browser / © 2026 NakashimaPanda / Version 1.3.0',backToTop:'↑ Back to Top',namePh:'Name',delTitle:'Delete',unsavedMsg:'You have unsaved changes.',unsavedSave:'Save & Move',unsavedDiscard:'Discard & Move',unsavedCancel:'Cancel'}
 };
 var STR_LONG={
 ja:{mainNote:'・セルの色は卓を表します（同じ半荘で同じ色＝同じ卓）。\n・セルにはウマ・オカ込みの最終点数を表示し、その下に順位と素点を表示します。\n・休み番はグレーで「休」です。\n・成績表のセルをクリックすると、その半荘・卓のメンバー詳細へ移動します。\n・対戦表の各卓の行をクリックすると、その卓の点数入力画面へ移動し、入力済みの場合はそのデータが反映されます。\n・上部の「点数入力」ボタンとメイン画面の「点数入力へ」ボタンからは、初期状態（先頭の半荘・先頭の卓、素点欄は空）で開きます。\n・「合計」または「順位」の見出しをクリックすると順位順（1位が上）に並び替え、もう一度クリックすると元の登録順に戻ります。',dataNote:'データはこの端末のブラウザ内（localStorage）に自動保存されます。ブラウザのサイトデータを消去すると消えるため、節目にCSVで書き出して保管してください。書き出しはCSVのみです。',scoreNote:'・素点はキーボードでのみ入力できます（スピナーやマウスホイールでは変わりません）。\n・「25300」でも「25.3」でも入力でき、どちらも 25300 として扱います。\n・素点を入れて Enter または Tab を押すと、次の人の素点欄へカーソルが移動します（カーソル移動は素点欄の間だけです）。\n・場風は上から東・南・西・北で固定です。\n・座る場風を変えるときは、名前をつまんで（ドラッグして）移動したい場風の行へ重ねて離してください（名前欄にフォーカスがあるときは上下キーでも移動できます）。\n・入力済みの素点・順位は名前と一緒にその人について移動します。\n・入力欄に薄く表示される「0」は未入力の目安で、まだ入力したことにはなりません。\n・3人分が入ると、4人目は「持ち点×4 − 3人の合計」で自動入力されます（自動入力された値も手で直せます）。\n・同点のときは東に近い順に上位になります。\n・4人分の素点がそろって順位が確定すると、各行にウマ・合計（最終点数）・順位が表示されます（順位はその後に手で変更できます）。\n・4人分の合計が持ち点×4にならないときは、画面下に通知が出て数秒で消えます（保存時にも確認が出ます）。',membersNote:'・参加者の名前を入れてください。\n・名前は入力した時点で自動保存されます。保存操作は不要で、画面を移動しても入力内容は残ります。\n・名前を入れて Enter または Tab を押すと、次の名前欄へ移動します（最後の欄で Enter すると新しい欄が追加されます）。',timeNote:'半荘と半荘の間にはインターバルが入ります（お昼休憩が入る区切りでは、お昼休憩がインターバルを兼ねます）。終了時刻か半荘数のどちらかで決められます。入力エリアからフォーカスが外れると、もう一方が計算されて表示され、決まったお昼休憩の開始時刻が目安欄に入ります。お昼休憩は、開始目安時刻に最も近い半荘の区切りから、設定した時間だけ入れます。半荘の時間は目安なので、当日の進行が多少ずれてもかまいません。',tablesetNote:'・計算式：最終点数 ＝（素点 − 返し点）÷ 1000 ＋ ウマ ＋（1位のみオカ）。\n・ウマは 1位＋大、2位＋小、3位−小、4位−大 です。\n・例えばウマ 5・10 なら小＝5、大＝10 と入れてください。\n・飛び・焼き鳥は扱いません（素点基準）。\n・「100点の扱い」は（素点 − 返し点）÷ 1000 で出る100点単位の端数の処理です。\n・5捨6入は端数の絶対値が5以下なら捨て、6以上なら入れます。\n・プラス切り捨てマイナス切り上げは、プラスは端数を捨て、マイナスは端数を上げて、いずれも0に近い整数にします。\n・素点そのままは端数を小数第1位までそのまま使います。\n・丸める方式では、2位〜4位を先に丸め、1位がその誤差を受け取るため、4人の最終点数の合計は必ず0になります。'},
@@ -1858,9 +2032,89 @@ setTimeout(function(){
 // ---- メイン画面のボタン ----
 document.getElementById('btnMakeMatch').addEventListener('click',function(){
   if(state.matchups.length && !confirm(currentLang==='en'?'Recreating matchups will delete entered results. Continue?':'対戦表を作り直すと、入力済みの結果は消去されます。続行しますか？'))return;
-  if(!state.schedule.length) state.schedule=buildSchedule();
-  if(generateMatchups()){renderMain();alert(currentLang==='en'?'Matchups created.':'対戦表を作成しました。');}
+  openMatchupDialog();
 });
+// ---- 組み合わせ方式選択ダイアログ ----
+var matchupDialogOpen=false;
+var matchupHelpOpen=false;
+function matchupRoundRobinFeasibility(){
+  var n=validMembers().length;
+  var tp=tablesPerRound();
+  var rounds=hanchanSlots().length;
+  if(rounds<1)return {possible:false,noGames:true};
+  if(n<4||tp<1)return {possible:false,noGames:false};
+  var totalPairs=n*(n-1)/2;
+  if(totalPairs>rounds*tp*6)return {possible:false,noGames:false};
+  var restNum=n-tp*4;
+  var totalRest=rounds*restNum;
+  var maxRest=Math.ceil(totalRest/n);
+  var maxOpponents=3*(rounds-maxRest);
+  if(maxOpponents<n-1)return {possible:false,noGames:false};
+  return {possible:true,noGames:false};
+}
+function openMatchupDialog(){
+  if(matchupDialogOpen)return;
+  if(!state.schedule||!state.schedule.length)state.schedule=buildSchedule();
+  var method=(typeof currentMatchupMethod!=='undefined'&&currentMatchupMethod)?currentMatchupMethod:'balance';
+  if(method!=='balance'&&method!=='roundrobin'&&method!=='random')method='balance';
+  document.querySelectorAll('input[name="matchupMethod"]').forEach(function(inp){inp.checked=(inp.value===method);});
+  var note=document.getElementById('matchupRrNote');
+  if(note){
+    var f=matchupRoundRobinFeasibility();
+    note.textContent=f.noGames?t('rrNoGames'):(f.possible?t('rrPossible'):t('rrImpossible'));
+  }
+  matchupDialogOpen=true;
+  var dlg=document.getElementById('matchupDialog'); if(dlg){dlg.classList.add('show');dlg.style.display='flex';}
+}
+function closeMatchupDialog(){
+  if(!matchupDialogOpen)return;
+  matchupDialogOpen=false;
+  var dlg=document.getElementById('matchupDialog'); if(dlg){dlg.classList.remove('show');dlg.style.display='none';}
+}
+// ---- 組み合わせ方式の説明モーダル ----
+// 方式ダイアログの上に重ねて開く。閉じてもダイアログとラジオの選択はそのまま残る。
+function openMatchupHelp(){
+  if(matchupHelpOpen)return;
+  matchupHelpOpen=true;
+  var dlg=document.getElementById('matchupHelpDialog'); if(dlg){dlg.classList.add('show');dlg.style.display='flex';}
+}
+function closeMatchupHelp(){
+  if(!matchupHelpOpen)return;
+  matchupHelpOpen=false;
+  var dlg=document.getElementById('matchupHelpDialog'); if(dlg){dlg.classList.remove('show');dlg.style.display='none';}
+}
+function createMatchupsFromDialog(){
+  var sel=document.querySelector('input[name="matchupMethod"]:checked');
+  var method=sel?sel.value:'balance';
+  if(method!=='balance'&&method!=='roundrobin'&&method!=='random')method='balance';
+  currentMatchupMethod=method;
+  savePrefs();
+  closeMatchupDialog();
+  if(!state.schedule||!state.schedule.length)state.schedule=buildSchedule();
+  var ok=false;
+  if(method==='random')ok=generateMatchupsRandom();
+  else if(method==='roundrobin')ok=generateMatchupsRoundRobin();
+  else ok=generateMatchups();
+  if(ok){
+    state.matchupMethod=method;
+    save();
+    renderMain();
+    alert(currentLang==='en'?'Matchups created.':'対戦表を作成しました。');
+  }
+}
+(function(){
+  var doBtn=document.getElementById('btnMatchupDo'); if(doBtn)doBtn.addEventListener('click',createMatchupsFromDialog);
+  var cancelBtn=document.getElementById('btnMatchupCancel'); if(cancelBtn)cancelBtn.addEventListener('click',closeMatchupDialog);
+  var helpBtn=document.getElementById('btnMatchupHelp'); if(helpBtn)helpBtn.addEventListener('click',openMatchupHelp);
+  var helpInfoBtn=document.getElementById('btnMatchupHelpInfo'); if(helpInfoBtn)helpInfoBtn.addEventListener('click',openMatchupHelp);
+  var helpCloseBtn=document.getElementById('btnMatchupHelpClose'); if(helpCloseBtn)helpCloseBtn.addEventListener('click',closeMatchupHelp);
+  var helpDlg=document.getElementById('matchupHelpDialog');
+  if(helpDlg)helpDlg.addEventListener('click',function(e){if(e.target===helpDlg)closeMatchupHelp();});
+  var dlg=document.getElementById('matchupDialog');
+  if(dlg)dlg.addEventListener('click',function(e){if(e.target===dlg)closeMatchupDialog();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Esc'){if(matchupHelpOpen){closeMatchupHelp();return;}if(matchupDialogOpen)closeMatchupDialog();}});
+})();
+
 document.getElementById('btnGoScore').addEventListener('click',function(){show('score','reset');});
 document.getElementById('btnReset').addEventListener('click',function(){
   if(!confirm(currentLang==='en'?'Delete all members, settings, matchups and results?':'メンバー・設定・対戦表・結果をすべて削除します。よろしいですか？'))return;
