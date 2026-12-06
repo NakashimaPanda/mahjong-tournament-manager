@@ -1,6 +1,6 @@
 # Mahjong Tournament Manager
 
-Version 1.4.0
+Version 1.5.0
 
 [Japanese version](README.ja.md)
 
@@ -21,7 +21,7 @@ The app itself is a single HTML file (`mahjong-tournament-manager.html`). No ser
 - Japanese / English display switching (member names you enter are shown as-is)
 - Dark mode / light mode switching
 - If you try to leave a screen (Time Settings, Table Settings, or Score Entry) with unsaved changes, a dialog offers three choices: "Save & Move", "Discard & Move", and "Cancel" (choosing "Discard & Move" discards the unsaved changes).
-- Venue fee settlement: split the bill from the mahjong parlor by the number of games each player actually played (games with scores entered), with a slider to choose the rounding unit.
+- Venue fee settlement: enter the venue fee and the total amount from the parlor's bill (the difference is the food & drink total). The venue fee is split by the number of games each player actually played (games with scores entered), rounded down to a unit you choose with a slider, and each player can add their own food & drink amount on top.
 
 ## How to use
 
@@ -100,9 +100,13 @@ The standings on the main screen show each member's final score, rank, and raw s
 
 ### 8. Settle the venue fee
 
-On the Venue Fee screen, enter the billed amount from the mahjong parlor, choose the rounding unit with the slider (0-500, in steps of 10), and press the settle button to see each player's payment and any shortfall against the bill.
+On the Venue Fee screen, enter the two amounts from the mahjong parlor's bill: the venue fee and the total amount. The difference between them is shown as the food & drink total. Choose the rounding unit with the slider (0-500, in steps of 10), and press the settle button.
 
-The bill is split by the number of games each player actually played (games with scores entered). Rounding is down to the chosen unit (unit 0 means exact yen). Inputs and results are not saved.
+The venue fee is split by the number of games each player actually played (games with scores entered), and rounded down to the chosen unit (unit 0 means exact yen).
+
+Each row in the result list has a food & drink input field. A player's payment is their venue-fee share plus the food & drink amount you enter for them, and the totals update as you type. Leave the field empty for a player who had no food or drink (counted as 0 yen).
+
+The totals area shows the collected sum and any shortfall against the total amount. It also shows how much of the food & drink total has not been entered yet, so you can tell whether a shortfall is due to rounding or to food & drink amounts still missing. Inputs and results are not saved.
 
 ## Scoring
 
