@@ -1,6 +1,6 @@
 # Mahjong Tournament Manager
 
-Version 1.3.1
+Version 1.4.0
 
 [Japanese version](README.ja.md)
 
@@ -21,6 +21,7 @@ The app itself is a single HTML file (`mahjong-tournament-manager.html`). No ser
 - Japanese / English display switching (member names you enter are shown as-is)
 - Dark mode / light mode switching
 - If you try to leave a screen (Time Settings, Table Settings, or Score Entry) with unsaved changes, a dialog offers three choices: "Save & Move", "Discard & Move", and "Cancel" (choosing "Discard & Move" discards the unsaved changes).
+- Venue fee settlement: split the bill from the mahjong parlor by the number of games each player actually played (games with scores entered), with a slider to choose the rounding unit.
 
 ## How to use
 
@@ -96,6 +97,12 @@ The standings on the main screen show each member's final score, rank, and raw s
 - Click a cell in the standings to jump to the member details for that game and table.
 - Click the "Total" or "Rank" header to sort by rank (1st on top); click again to return to the original registration order.
 - Press "Export Results as CSV" to save the results as a CSV file.
+
+### 8. Settle the venue fee
+
+On the Venue Fee screen, enter the billed amount from the mahjong parlor, choose the rounding unit with the slider (0-500, in steps of 10), and press the settle button to see each player's payment and any shortfall against the bill.
+
+The bill is split by the number of games each player actually played (games with scores entered). Rounding is down to the chosen unit (unit 0 means exact yen). Inputs and results are not saved.
 
 ## Scoring
 
