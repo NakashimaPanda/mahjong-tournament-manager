@@ -56,11 +56,15 @@ On the Table Settings screen, set the starting points, the return points, the um
 
 On the main screen (the standings), press "Create Matchups" to create a match schedule for each game. A dialog opens where you choose the creation method (Balanced, Round-robin, or Random), and your choice is remembered as the default for next time.
 
-Matchups are decided mechanically: the same members and the same number of games always produce the same schedule. On top of that, the schedule is adjusted to avoid the following biases:
+How matchups are decided depends on the method. Balanced and Round-robin are deterministic: the same members and the same number of games always produce the same schedule. Random produces a different result each time.
+
+With Balanced, the schedule is adjusted to avoid the following biases:
 
 - The same players playing each other repeatedly, as far as possible
 - Sitting out being concentrated on particular players (players with the fewest sit-outs sit out first)
 - Sitting at the same table three times in a row (a sit-out in between breaks the streak; this is relaxed only when it cannot be avoided, such as when there is only one table)
+
+With Round-robin, the schedule is built so that every pair of players shares a table at least once (when the number of players and games is not enough, opponents you have not played yet are prioritized as far as possible).
 
 Recreating the matchups erases any results already entered.
 
