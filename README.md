@@ -1,6 +1,6 @@
 # Mahjong Tournament Manager
 
-Version 1.5.0
+Version 1.5.1
 
 [Japanese version](README.ja.md)
 
