@@ -1,6 +1,6 @@
 # Mahjong Tournament Manager
 
-Version 1.7.1
+Version 1.7.2
 
 [Japanese version](README.ja.md)
 
@@ -195,6 +195,10 @@ Pressing "Delete All Data" on the main screen deletes all members, settings, mat
 - Saving the time settings can change the number of games, which erases existing matchups and results.
 
 ## Version history
+
+### v1.7.2
+
+- The confirmation shown when importing a matchup file now uses the app's own dialog instead of the browser's standard dialog. What will be initialized, the list of warnings, and the note shown when scores have already been entered are displayed as before; even when the content is long, it scrolls inside the dialog so everything can be read, and the Import button stays reachable. Choosing Import applies the file; choosing Cancel (or clicking outside the dialog / pressing Esc) applies nothing.
 
 ### v1.7.1
 
