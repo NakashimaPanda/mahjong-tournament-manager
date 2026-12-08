@@ -1,6 +1,6 @@
 # Mahjong Tournament Manager
 
-Version 1.6.0
+Version 1.6.1
 
 [Japanese version](README.ja.md)
 
@@ -85,8 +85,9 @@ You can also load matchups you designed yourself from a file.
 
 To have someone else design the matchups, use the "Export Matchup Format" button to save a template CSV file.
 
-- In Chrome-based browsers a save dialog opens so you can choose the folder and file name. Other browsers use a normal download. The default file name is "組み合わせフォーマット.csv".
+- In Chrome-based browsers a save dialog opens so you can choose the folder and file name. Other browsers use a normal download. The default file name is "matchup-format.csv" in the English UI ("組み合わせフォーマット.csv" in the Japanese UI).
 - The template contains setting rows with the current settings, filling instructions (as comment lines), all registered member names (as comment lines), and example table rows (also as comment lines). The examples are comments, so importing the template as-is does not create any matchups.
+- Comment lines are wrapped in double quotes so that Excel keeps each one in a single cell; you can edit and save the file as it is. With the English UI, the comments and the setting item names are in English.
 - When you receive the finished file, import it as described above.
 
 #### Matchup file format
@@ -105,7 +106,7 @@ To have someone else design the matchups, use the "Export Matchup Format" button
 2,1,山田,田中,鈴木,山本
 ```
 
-- Put the setting rows first, in "item,value" form. The item names are in Japanese, as shown above - keep them exactly as they are. They are: date / start time / number of rounds / minutes per round / interval (minutes) / lunch (minutes) / lunch position (after which round). For no lunch break, set the lunch minutes to 0. If the lunch position is empty, it is decided automatically. Items without a setting row keep the app's current settings.
+- Put the setting rows first, in "item,value" form. Keep the item names exactly as shown. The template exported from the English UI uses the English names (Date / Start Time / Rounds / Minutes per Round / Interval / Lunch / Lunch Position), and the Japanese names shown above are also accepted, so files can be exchanged between the Japanese and English UIs. For no lunch break, set the lunch minutes to 0. If the lunch position is empty, it is decided automatically. Items without a setting row keep the app's current settings.
 - Below them, put one table row per line: "round,table,name,name,name,name". Names must match the registered member names exactly.
 - Registered members who do not appear in a round are automatically treated as sitting out that round. You do not need to write sit-outs.
 - Both commas and tabs work as separators, and both UTF-8 and Shift-JIS files are accepted (a Shift-JIS CSV saved from Excel imports without garbled characters).
@@ -184,6 +185,11 @@ Pressing "Delete All Data" on the main screen deletes all members, settings, mat
 - Saving the time settings can change the number of games, which erases existing matchups and results.
 
 ## Version history
+
+### v1.6.1
+
+- Comment lines in the matchup format (template) CSV are now wrapped in double quotes, so when the file is opened in Excel each comment stays in a single cell instead of being split at commas. Files edited and saved as they are can still be imported.
+- When exporting with the English UI, the default file name, the comments, and the setting item names are in English. Import accepts both the Japanese and English item names, so a file exported from the Japanese UI can be imported in the English UI and vice versa.
 
 ### v1.6.0
 
