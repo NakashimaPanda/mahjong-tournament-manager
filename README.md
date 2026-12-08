@@ -1,6 +1,6 @@
 # Mahjong Tournament Manager
 
-Version 1.6.2
+Version 1.7.0
 
 [Japanese version](README.ja.md)
 
@@ -77,16 +77,16 @@ After creating the matchups, use 'Print Table Cards' and choose how many cards g
 You can also load matchups you designed yourself from a file.
 
 - Use the "Import Matchups from File" button on the main screen (or the same button in the matchup method dialog) and choose a CSV file in the file picker. You can also drag and drop the file anywhere on the screen (a guide is shown while dragging).
-- On import, the setting rows in the file update the time settings (date, start time, number of rounds, minutes per round, interval, lunch minutes, lunch position), and the matchups are replaced with the file contents. The matchup method is shown as "From file".
-- If matchups or entered results already exist, you are asked to confirm the replacement first (results are deleted).
-- If the file has problems, the errors (with line numbers) are shown and nothing is imported. This includes unregistered names, the same player appearing twice in one round, a table that does not have exactly 4 players, and table numbers that are not consecutive from 1.
+- On import, the members are initialized from the member list in the file, and the matchups are replaced with the file contents. For settings, only the items written as data rows in the file are applied; items that are commented out or missing keep the current settings. The matchup method is shown as "From file".
+- Before importing, a confirmation is shown stating that the members and settings will be initialized from the file, listing exactly what will be initialized (the members, the setting items written in the file, and the matchups). Cancelling applies nothing. If scores have already been entered, the confirmation also notes that replacing the members affects the standings (importing deletes the entered results).
+- If the file has problems, the errors (with line numbers) are shown and nothing is imported. This includes a missing member list or missing matchups (both are required), duplicate or empty names in the member list, a matchup name that is not in the file's member list, the same player appearing twice in one round, a table that does not have exactly 4 players, and table numbers that are not consecutive from 1. Matchup names are checked against the file's member list, not the currently registered members.
 
 #### Export the matchup format (template)
 
 To have someone else design the matchups, use the "Export Matchup Format" button to save a template CSV file.
 
 - In Chrome-based browsers a save dialog opens so you can choose the folder and file name. Other browsers use a normal download. The default file name is "matchup-format.csv" in the English UI ("組み合わせフォーマット.csv" in the Japanese UI).
-- The template contains setting rows with the current settings, filling instructions (as comment lines), all registered member names (as comment lines), and example table rows (also as comment lines). The examples are comments, so importing the template as-is does not create any matchups.
+- The template is divided into three sections with divider lines and numbered headings — "1. Registered Members", "2. Date, Time and Other Settings", and "3. Matchups" — and contains filling instructions (as comment lines), a "Member,name" data row for every registered member, setting rows with the current settings, and example table rows (as comment lines). The examples are comments, so importing the template as-is does not create any matchups. The template comments also state that the member list and the matchups are required, and that setting rows are optional per item.
 - Comment lines are wrapped in double quotes so that Excel keeps each one in a single cell; you can edit and save the file as it is. With the English UI, the comments and the setting item names are in English.
 - When you receive the finished file, import it as described above.
 
@@ -94,6 +94,14 @@ To have someone else design the matchups, use the "Export Matchup Format" button
 
 ```csv
 # Comment lines (lines starting with # are ignored on import)
+メンバー,山田
+メンバー,佐藤
+メンバー,鈴木
+メンバー,高橋
+メンバー,田中
+メンバー,伊藤
+メンバー,渡辺
+メンバー,山本
 開催日,2026-12-20
 開始時刻,9:00
 回戦数,5
@@ -106,9 +114,10 @@ To have someone else design the matchups, use the "Export Matchup Format" button
 2,1,山田,田中,鈴木,山本
 ```
 
-- Put the setting rows first, in "item,value" form. Keep the item names exactly as shown. The template exported from the English UI uses the English names (Date / Start Time / Rounds / Minutes per Round / Interval / Lunch / Lunch Position), and the Japanese names shown above are also accepted, so files can be exchanged between the Japanese and English UIs. For no lunch break, set the lunch minutes to 0. If the lunch position is empty, it is decided automatically. Items without a setting row keep the app's current settings.
-- Below them, put one table row per line: "round,table,name,name,name,name". Names must match the registered member names exactly.
-- Registered members who do not appear in a round are automatically treated as sitting out that round. You do not need to write sit-outs.
+- Write the member list as "メンバー,name" rows (one person per line; the English UI exports "Member,name" rows, and both are accepted). The member list and the matchups are both required; a file missing either one cannot be imported.
+- Put the setting rows in "item,value" form. Keep the item names exactly as shown. The template exported from the English UI uses the English names (Date / Start Time / Rounds / Minutes per Round / Interval / Lunch / Lunch Position), and the Japanese names shown above are also accepted, so files can be exchanged between the Japanese and English UIs. For no lunch break, set the lunch minutes to 0. If the lunch position is empty, it is decided automatically. Setting rows are optional per item: items that are commented out or missing keep the app's current settings.
+- Put one table row per line: "round,table,name,name,name,name". Names must match the member list in the file exactly.
+- Members in the file's list who do not appear in a round are automatically treated as sitting out that round. You do not need to write sit-outs.
 - Both commas and tabs work as separators, and both UTF-8 and Shift-JIS files are accepted (a Shift-JIS CSV saved from Excel imports without garbled characters).
 
 ### 6. Enter scores
@@ -185,6 +194,13 @@ Pressing "Delete All Data" on the main screen deletes all members, settings, mat
 - Saving the time settings can change the number of games, which erases existing matchups and results.
 
 ## Version history
+
+### v1.7.0
+
+- The member list in matchup files is now written as real data rows ("Member,name" in the English UI, "メンバー,名前" in the Japanese UI, one person per line) instead of comments. On import, the members are initialized from the file's member list. The member list and the matchups are now both required: a file missing either one shows errors and is not imported. The template comments state this as well.
+- Setting rows are now optional per item. Only items written as data rows are applied; items that are commented out or missing keep the app's current settings.
+- The import confirmation now explicitly states that the members and settings will be initialized from the file, and lists exactly what will be initialized (the members, the setting items written in the file, and the matchups). If scores have already been entered, it also notes that replacing the members affects the standings. Cancelling applies nothing.
+- Matchups are now validated against the file's member list rather than the currently registered members, and the member list itself is validated too (duplicate or empty names, and so on).
 
 ### v1.6.2
 
