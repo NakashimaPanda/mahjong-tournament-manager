@@ -1,6 +1,6 @@
 # Mahjong Tournament Manager
 
-Version 1.5.1
+Version 1.6.0
 
 [Japanese version](README.ja.md)
 
@@ -13,6 +13,7 @@ The app itself is a single HTML file (`mahjong-tournament-manager.html`). No ser
 - Member registration (including import from a text file)
 - Automatic creation of matchups (table assignments)
 - Choose how matchups are created: pressing 'Create Matchups' opens a dialog where you can pick Balanced (avoid rematches and spread opponents evenly), Round-robin (everyone plays everyone at least once), or Random. Your choice is remembered as the default for next time, and the created matchups show which method was used.
+- Import matchups from a file: load matchups made in Excel or Google Sheets from a CSV file (see "Import matchups from a file" below). You can also export a blank matchup format (template) file.
 - Score entry per game and table, with automatic rank calculation
 - Standings (with totals and ranks), plus a matchups and schedule display
 - CSV export of results
@@ -70,6 +71,44 @@ With Round-robin, the schedule is built so that every pair of players shares a t
 Recreating the matchups erases any results already entered.
 
 After creating the matchups, use 'Print Table Cards' and choose how many cards go on each sheet. Cut the sheet apart and hand one card to each participant.
+
+#### Import matchups from a file
+
+You can also load matchups you designed yourself from a file.
+
+- Use the "Import Matchups from File" button on the main screen (or the same button in the matchup method dialog) and choose a CSV file in the file picker. You can also drag and drop the file anywhere on the screen (a guide is shown while dragging).
+- On import, the setting rows in the file update the time settings (date, start time, number of rounds, minutes per round, interval, lunch minutes, lunch position), and the matchups are replaced with the file contents. The matchup method is shown as "From file".
+- If matchups or entered results already exist, you are asked to confirm the replacement first (results are deleted).
+- If the file has problems, the errors (with line numbers) are shown and nothing is imported. This includes unregistered names, the same player appearing twice in one round, a table that does not have exactly 4 players, and table numbers that are not consecutive from 1.
+
+#### Export the matchup format (template)
+
+To have someone else design the matchups, use the "Export Matchup Format" button to save a template CSV file.
+
+- In Chrome-based browsers a save dialog opens so you can choose the folder and file name. Other browsers use a normal download. The default file name is "組み合わせフォーマット.csv".
+- The template contains setting rows with the current settings, filling instructions (as comment lines), all registered member names (as comment lines), and example table rows (also as comment lines). The examples are comments, so importing the template as-is does not create any matchups.
+- When you receive the finished file, import it as described above.
+
+#### Matchup file format
+
+```csv
+# Comment lines (lines starting with # are ignored on import)
+開催日,2026-12-20
+開始時刻,9:00
+回戦数,5
+1回戦の時間,50
+インターバル,10
+昼食,45
+昼食位置,2
+1,1,山田,佐藤,鈴木,高橋
+1,2,田中,伊藤,渡辺,山本
+2,1,山田,田中,鈴木,山本
+```
+
+- Put the setting rows first, in "item,value" form. The item names are in Japanese, as shown above - keep them exactly as they are. They are: date / start time / number of rounds / minutes per round / interval (minutes) / lunch (minutes) / lunch position (after which round). For no lunch break, set the lunch minutes to 0. If the lunch position is empty, it is decided automatically. Items without a setting row keep the app's current settings.
+- Below them, put one table row per line: "round,table,name,name,name,name". Names must match the registered member names exactly.
+- Registered members who do not appear in a round are automatically treated as sitting out that round. You do not need to write sit-outs.
+- Both commas and tabs work as separators, and both UTF-8 and Shift-JIS files are accepted (a Shift-JIS CSV saved from Excel imports without garbled characters).
 
 ### 6. Enter scores
 
@@ -143,6 +182,14 @@ Pressing "Delete All Data" on the main screen deletes all members, settings, mat
 - This app is for four-player mahjong only.
 - Re-saving the member list can leave it inconsistent with existing matchups and results. If that happens, recreate the matchups.
 - Saving the time settings can change the number of games, which erases existing matchups and results.
+
+## Version history
+
+### v1.6.0
+
+- You can now import matchups (table assignments) from a CSV file, either with the file picker or by dragging and dropping the file anywhere on the screen. The setting rows (date, start time, number of rounds, minutes per round, interval, lunch minutes, lunch position) also update the time settings.
+- You can now export a matchup format (template) CSV file containing the current settings, filling instructions, the registered member list, and examples. In Chrome-based browsers, a save dialog lets you choose the folder and file name.
+- Imported files are validated first; if there are problems such as unregistered names, a player appearing twice in one round, or a table that does not have 4 players, the errors are shown and nothing is imported.
 
 ## About development
 
