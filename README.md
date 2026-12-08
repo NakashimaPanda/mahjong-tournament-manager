@@ -1,6 +1,6 @@
 # Mahjong Tournament Manager
 
-Version 1.6.1
+Version 1.6.2
 
 [Japanese version](README.ja.md)
 
@@ -185,6 +185,10 @@ Pressing "Delete All Data" on the main screen deletes all members, settings, mat
 - Saving the time settings can change the number of games, which erases existing matchups and results.
 
 ## Version history
+
+### v1.6.2
+
+- The matchup format (template) CSV is now divided into three sections with divider lines and numbered headings — "1. Registered Members", "2. Date, Time and Other Settings", and "3. Matchups" — with a blank line between sections. Each section also has a short explanation of what to write there. When exporting with the English UI, the headings and explanations are in English as well. The import format (setting rows and table rows) is unchanged.
 
 ### v1.6.1
 
