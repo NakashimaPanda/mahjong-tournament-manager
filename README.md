@@ -1,6 +1,6 @@
 # Mahjong Tournament Manager
 
-Version 1.7.0
+Version 1.7.1
 
 [Japanese version](README.ja.md)
 
@@ -79,7 +79,8 @@ You can also load matchups you designed yourself from a file.
 - Use the "Import Matchups from File" button on the main screen (or the same button in the matchup method dialog) and choose a CSV file in the file picker. You can also drag and drop the file anywhere on the screen (a guide is shown while dragging).
 - On import, the members are initialized from the member list in the file, and the matchups are replaced with the file contents. For settings, only the items written as data rows in the file are applied; items that are commented out or missing keep the current settings. The matchup method is shown as "From file".
 - Before importing, a confirmation is shown stating that the members and settings will be initialized from the file, listing exactly what will be initialized (the members, the setting items written in the file, and the matchups). Cancelling applies nothing. If scores have already been entered, the confirmation also notes that replacing the members affects the standings (importing deletes the entered results).
-- If the file has problems, the errors (with line numbers) are shown and nothing is imported. This includes a missing member list or missing matchups (both are required), duplicate or empty names in the member list, a matchup name that is not in the file's member list, the same player appearing twice in one round, a table that does not have exactly 4 players, and table numbers that are not consecutive from 1. Matchup names are checked against the file's member list, not the currently registered members.
+- If the file has problems, the errors (with line numbers) are shown and nothing is imported. This includes a missing member list or missing matchups (both are required), duplicate or empty names in the member list, a matchup name that is not in the file's member list, the same player appearing twice in one round, a table that does not have exactly 4 players, and malformed lines. Matchup names are checked against the file's member list, not the currently registered members.
+- If the matchups are merely "missing" rather than contradictory, they are treated as warnings instead of errors: fewer rounds than the configured number of rounds, a missing round in the middle, a different number of tables per round or table numbers that are not consecutive from 1, or a member who never appears. In these cases the import confirmation lists the warnings, and confirming imports the file (cancelling applies nothing). Missing rounds are treated as empty rounds in which everyone sits out. If a file has both warnings and errors, it is not imported because of the errors.
 
 #### Export the matchup format (template)
 
@@ -194,6 +195,10 @@ Pressing "Delete All Data" on the main screen deletes all members, settings, mat
 - Saving the time settings can change the number of games, which erases existing matchups and results.
 
 ## Version history
+
+### v1.7.1
+
+- Matchup file imports now treat merely "missing" matchups as warnings instead of errors. If there are fewer rounds than configured, a missing round in the middle, a different number of tables per round or table numbers that are not consecutive from 1, or a member who never appears, the import confirmation lists the warnings and confirming imports the file. Missing rounds are treated as empty rounds (everyone sits out) and work as-is in the matchups display, printing, and score entry. Contradictions (a name not in the member list, the same player twice in one round, a table that does not have exactly 4 players, problems in the member list itself, malformed lines, or a missing member list / missing matchups) remain errors as before, and a file with both warnings and errors is not imported.
 
 ### v1.7.0
 
